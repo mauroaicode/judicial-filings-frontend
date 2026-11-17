@@ -191,6 +191,7 @@ export class ProcessesComponent {
     process_class: [''],
     plaintiff: [''],
     defendant: [''],
+    other_subjects: [''],
     organization_id: [''],
     organization: [''],
     status: [''],
@@ -391,6 +392,9 @@ export class ProcessesComponent {
     if (isValidValue(queryParams['defendant'])) {
       this.filterForm.patchValue({ defendant: queryParams['defendant'] });
     }
+    if (isValidValue(queryParams['other_subjects'])) {
+      this.filterForm.patchValue({ other_subjects: queryParams['other_subjects'] });
+    }
     if (isValidValue(queryParams['organization'])) {
       this.filterForm.patchValue({ organization: queryParams['organization'] });
     }
@@ -464,6 +468,9 @@ export class ProcessesComponent {
     }
     if (filters.defendant && filters.defendant.trim()) {
       queryParams['defendant'] = filters.defendant;
+    }
+    if (filters.other_subjects && filters.other_subjects.trim()) {
+      queryParams['other_subjects'] = filters.other_subjects;
     }
     if (filters.organization && filters.organization.trim()) {
       queryParams['organization'] = filters.organization;
@@ -551,6 +558,7 @@ export class ProcessesComponent {
       process_class: formValue.process_class?.trim() || undefined,
       plaintiff: formValue.plaintiff?.trim() || undefined,
       defendant: formValue.defendant?.trim() || undefined,
+      other_subjects: formValue.other_subjects?.trim() || undefined,
       organization_id: organizationId || undefined,
       organization: formValue.organization?.trim() || undefined,
       status: formValue.status?.trim() || undefined,
@@ -691,6 +699,7 @@ export class ProcessesComponent {
       process_class: '',
       plaintiff: '',
       defendant: '',
+      other_subjects: '',
       organization_id: '',
       organization: '',
       status: '',

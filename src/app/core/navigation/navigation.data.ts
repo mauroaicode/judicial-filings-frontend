@@ -55,6 +55,20 @@ export const DEFAULT_NAVIGATION: NavigationItem[] = [
     link: '/admin/judicial-sync',
   },
   {
+    id: 'directorio-despachos',
+    title: 'navigation.courtDirectory',
+    type: 'basic',
+    icon: 'courtDirectory',
+    link: '/admin/directorio-despachos',
+  },
+  {
+    id: 'court-directory',
+    title: 'navigation.courtDirectorySync',
+    type: 'basic',
+    icon: 'courtDirectorySync',
+    link: '/admin/court-directory',
+  },
+  {
     id: 'digest-packages',
     title: 'navigation.digestPackages',
     type: 'basic',

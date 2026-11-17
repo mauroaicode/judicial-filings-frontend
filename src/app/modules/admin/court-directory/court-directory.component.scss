@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.court-directory-page {
+  .cd-hero__accent {
+    height: 3px;
+    border-radius: 1rem 1rem 0 0;
+    background: linear-gradient(90deg, hsl(var(--p)) 0%, #0f766e 100%);
+  }
+
+  .cd-hero__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem 1.25rem 1.35rem;
+  }
+
+  .cd-dispatch {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .cd-dispatch__hint {
+    margin: 0;
+    max-width: 36rem;
+    font-size: 11px;
+    line-height: 1.35;
+    color: hsl(var(--bc) / 0.4);
+  }
+
+  @media (min-width: 1024px) {
+    .cd-hero__body {
+      padding: 1.35rem 1.5rem 1.5rem;
+    }
+  }
+}

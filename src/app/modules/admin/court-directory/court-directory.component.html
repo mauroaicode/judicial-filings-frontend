@@ -1,0 +1,197 @@
+<div class="court-directory-page w-full space-y-5 pb-24 lg:pb-0">
+  @if (toastMessage(); as tm) {
+    <div class="toast toast-end toast-bottom z-[10000] pointer-events-none">
+      <div
+        class="alert shadow-lg border-none rounded-2xl font-semibold pointer-events-none"
+        [class.alert-success]="toastKind() === 'success'"
+        [class.alert-error]="toastKind() === 'error'"
+      >
+        @if (toastKind() === 'success') {
+          <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        }
+        <span>{{ tm }}</span>
+      </div>
+    </div>
+  }
+
+  <section class="cd-hero rounded-2xl border border-base-200 bg-base-100 shadow-sm">
+    <div class="cd-hero__accent" aria-hidden="true"></div>
+    <div class="cd-hero__body">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-base-content md:text-[1.75rem]">
+          {{ 'courtDirectorySync.title' | transloco }}
+        </h1>
+        <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-base-content/65">
+          {{ 'courtDirectorySync.description' | transloco }}
+        </p>
+      </div>
+
+      <div class="cd-dispatch">
+        <button
+          type="button"
+          class="btn btn-primary h-11 min-h-11 rounded-xl gap-2 font-semibold shadow-none"
+          [disabled]="buttonDisabled()"
+          (click)="syncDirectory()"
+        >
+          @if (isSyncing()) {
+            <span class="loading loading-spinner loading-sm"></span>
+            {{ 'courtDirectorySync.syncing' | transloco }}
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 opacity-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            {{ 'courtDirectorySync.syncButton' | transloco }}
+          }
+        </button>
+        <p class="cd-dispatch__hint">{{ 'courtDirectorySync.syncHint' | transloco }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <div>
+      <h2 class="text-base font-bold text-base-content">{{ 'courtDirectorySync.runs.sectionTitle' | transloco }}</h2>
+      @if (!initialLoading() && !loadError()) {
+        <p class="mt-1 text-sm text-base-content/70">
+          @switch (latestSummaryKind()) {
+            @case ('empty') {
+              {{ 'courtDirectorySync.summary.empty' | transloco }}
+            }
+            @case ('running') {
+              {{ 'courtDirectorySync.summary.running' | transloco: { startedAt: displayDate(latestRun()?.started_at) } }}
+            }
+            @case ('failed') {
+              {{ 'courtDirectorySync.summary.failed' | transloco }}
+              @if (latestRun()?.error?.trim(); as err) {
+                <span class="text-error"> {{ err }}</span>
+              }
+            }
+            @default {
+              {{ 'courtDirectorySync.summary.succeeded' | transloco: { finishedAt: displayDate(latestRun()?.finished_at) } }}
+            }
+          }
+        </p>
+        @if (latestSummaryKind() === 'succeeded' && latestRun(); as latest) {
+          <p class="mt-0.5 text-xs text-base-content/50 tabular-nums">
+            {{
+              'courtDirectorySync.summary.counts'
+                | transloco
+                  : {
+                      fetched: latest.rows_fetched,
+                      upserted: latest.rows_upserted,
+                      inactive: latest.rows_marked_inactive,
+                    }
+            }}
+          </p>
+        }
+      }
+    </div>
+
+    @if (initialLoading()) {
+      <div class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-base-200 bg-base-100 py-16">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+        <p class="text-sm text-base-content/60">{{ 'courtDirectorySync.runs.loading' | transloco }}</p>
+      </div>
+    }
+
+    @if (!initialLoading() && loadError()) {
+      <div class="alert alert-error shadow-sm">
+        <span>{{ 'courtDirectorySync.runs.loadError' | transloco }}</span>
+        <button type="button" class="btn btn-sm btn-ghost" (click)="loadRuns(1)">
+          {{ 'courtDirectorySync.runs.retry' | transloco }}
+        </button>
+      </div>
+    }
+
+    @if (!initialLoading() && !loadError() && runs().length > 0) {
+      <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="table table-zebra w-full text-sm">
+            <thead>
+              <tr>
+                <th>{{ 'courtDirectorySync.columns.startedAt' | transloco }}</th>
+                <th>{{ 'courtDirectorySync.columns.finishedAt' | transloco }}</th>
+                <th>{{ 'courtDirectorySync.columns.trigger' | transloco }}</th>
+                <th>{{ 'courtDirectorySync.columns.status' | transloco }}</th>
+                <th class="text-right">{{ 'courtDirectorySync.columns.upserted' | transloco }}</th>
+                <th class="text-right">{{ 'courtDirectorySync.columns.inactive' | transloco }}</th>
+                <th>{{ 'courtDirectorySync.columns.error' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of runs(); track run.id) {
+                <tr>
+                  <td class="whitespace-nowrap">{{ displayDate(run.started_at) }}</td>
+                  <td class="whitespace-nowrap">{{ displayDate(run.finished_at) }}</td>
+                  <td>{{ run.trigger_label }}</td>
+                  <td>
+                    <span class="badge font-semibold whitespace-nowrap" [ngClass]="statusBadgeClass(run.status)">
+                      {{ run.status_label }}
+                    </span>
+                  </td>
+                  <td class="text-right tabular-nums">{{ run.rows_upserted }}</td>
+                  <td class="text-right tabular-nums">{{ run.rows_marked_inactive }}</td>
+                  <td class="max-w-[18rem]">
+                    @if (showError(run)) {
+                      <span class="text-error text-xs leading-snug">{{ run.error }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (total() > 0) {
+          <div class="admin-table-pagination admin-table-pagination--inset border-t border-base-300 bg-base-100 shrink-0">
+            <div class="admin-table-pagination__results">
+              {{ 'table.showing' | transloco }}
+              <span class="font-semibold">{{ from() ?? 0 }}</span>
+              {{ 'table.to' | transloco }}
+              <span class="font-semibold">{{ to() ?? 0 }}</span>
+              {{ 'table.of' | transloco }}
+              <span class="font-semibold">{{ total() }}</span>
+              {{ 'table.results' | transloco }}
+            </div>
+            <div class="admin-table-pagination__controls join">
+              <button type="button" class="join-item btn btn-sm" [disabled]="currentPage() === 1" (click)="onPage(1)">««</button>
+              <button type="button" class="join-item btn btn-sm" [disabled]="currentPage() === 1" (click)="onPage(currentPage() - 1)">«</button>
+              @for (page of pageNumbers(); track page) {
+                <button
+                  type="button"
+                  class="join-item btn btn-sm"
+                  [class.btn-active]="page === currentPage()"
+                  (click)="onPage(page)"
+                >
+                  {{ page }}
+                </button>
+              }
+              <button
+                type="button"
+                class="join-item btn btn-sm"
+                [disabled]="currentPage() === lastPage()"
+                (click)="onPage(currentPage() + 1)"
+              >
+                »
+              </button>
+              <button
+                type="button"
+                class="join-item btn btn-sm"
+                [disabled]="currentPage() === lastPage()"
+                (click)="onPage(lastPage())"
+              >
+                »»
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>

@@ -4,6 +4,8 @@ export const ROUTES_ADMIN = {
   MANUAL_REGISTRATIONS: '/admin/manual-registrations',
   ORGANIZATIONS: '/admin/organizations',
   EXPORT_HISTORY: '/admin/export-history',
+  COURT_DIRECTORY: '/admin/directorio-despachos',
+  COURT_DIRECTORY_SYNC: '/admin/court-directory',
   SIGN_IN: '/sign-in',
   SIGN_OUT: '/sign-out',
 } as const;

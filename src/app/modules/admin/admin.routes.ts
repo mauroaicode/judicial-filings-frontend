@@ -40,6 +40,16 @@ export default [
       import('./judicial-sync/judicial-sync.routes').then((m) => m.default),
   },
   {
+    path: 'directorio-despachos',
+    loadChildren: () =>
+      import('./directorio-despachos/directorio-despachos.routes').then((m) => m.default),
+  },
+  {
+    path: 'court-directory',
+    loadChildren: () =>
+      import('./court-directory/court-directory.routes').then((m) => m.default),
+  },
+  {
     path: 'digest-packages',
     loadChildren: () =>
       import('./digest-packages/digest-packages.routes').then((m) => m.default),

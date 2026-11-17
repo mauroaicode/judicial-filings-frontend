@@ -61,6 +61,12 @@ import {
 } from '@app/shared/components/filter-select/filter-select.component';
 import { buildPerPageSelectOptions } from '@app/shared/utils/filter-select-options.util';
 import { PageHeaderContextService } from '@app/core/services/layout/page-header-context.service';
+import { CourtDirectoryDrawerComponent } from '../../components/court-directory-drawer/court-directory-drawer.component';
+import {
+  CourtDirectoryEntry,
+  normalizeProcessCourtDirectory,
+} from '@app/core/models/court-directory/court-directory.model';
+import { parseFilingNumber } from '@app/core/utils/filing-number.util';
 
 const DETAIL_HEADER_SCROLL_THRESHOLD = 80;
 
@@ -88,6 +94,7 @@ const DETAIL_HEADER_SCROLL_THRESHOLD = 80;
     RouterLink,
     FilterSelectComponent,
     FormsModule,
+    CourtDirectoryDrawerComponent,
   ],
   templateUrl: './process-detail.component.html',
   styleUrls: ['./process-detail.component.scss'],
@@ -164,6 +171,12 @@ export class ProcessDetailComponent {
 
   /** Estado del mensaje de copiado */
   public copiedMessage = signal<string | null>(null);
+  public showCourtDrawer = signal(false);
+  public courtEmails = signal<CourtDirectoryEntry[]>([]);
+  public filingParts = computed(() => parseFilingNumber(this.process()?.process_number));
+  public activeCourtEmail = computed(
+    () => this.courtEmails().find((entry) => entry.is_active)?.email ?? null,
+  );
   /** Estado del toast (para otros mensajes) */
   public toastVisible = signal<boolean>(false);
   public toastType = signal<'success' | 'error'>('success');
@@ -1236,14 +1249,36 @@ export class ProcessDetailComponent {
     return this.normalizeOrganizationRole(org) === 'plaintiff';
   }
 
-  public copyToClipboard(text: string, event?: MouseEvent): void {
+  public copyToClipboard(
+    text: string,
+    event?: MouseEvent,
+    kind: 'filing' | 'email' | 'code' = 'filing',
+  ): void {
     if (event) event.stopPropagation();
     if (!text || text === '–') return;
-    const cleanText = text.replace(/[^0-9]/g, '');
-    navigator.clipboard.writeText(cleanText).then(() => {
-      this.copiedMessage.set('Radicado copiado!');
+
+    const value = kind === 'filing' ? text.replace(/[^0-9]/g, '') : text.trim();
+    if (!value) return;
+
+    const message =
+      kind === 'email'
+        ? this._transloco.translate('courtDirectory.emailCopied')
+        : kind === 'code'
+          ? this._transloco.translate('courtDirectory.codeCopied')
+          : 'Radicado copiado!';
+
+    navigator.clipboard.writeText(value).then(() => {
+      this.copiedMessage.set(message);
       setTimeout(() => this.copiedMessage.set(null), 2500);
     });
+  }
+
+  public openCourtDrawer(): void {
+    this.showCourtDrawer.set(true);
+  }
+
+  public closeCourtDrawer(): void {
+    this.showCourtDrawer.set(false);
   }
 
   loadProcessDetail(
@@ -1259,6 +1294,8 @@ export class ProcessDetailComponent {
     this.process.set(null);
     this.processInstances.set([]);
     this.subjects.set([]);
+    this.courtEmails.set([]);
+    this.showCourtDrawer.set(false);
     this.organizations.set([]);
     this._organizationsApiCount.set(0);
     this.accordionSection.set(openAccordion);
@@ -1271,6 +1308,7 @@ export class ProcessDetailComponent {
       next: (response) => {
         this.process.set(response.process);
         this.initialStatusLabel.set(response.process.status_label);
+        this.courtEmails.set(normalizeProcessCourtDirectory(response.court_directory).entries);
         this.subjects.set(response.subjects ?? []);
         this.organizations.set(response.organizations?.items ?? []);
         this._organizationsApiCount.set(response.organizations?.count ?? response.organizations?.items?.length ?? 0);

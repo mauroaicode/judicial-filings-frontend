@@ -1,3 +1,5 @@
+import { ProcessCourtDirectory } from '@app/core/models/court-directory/court-directory.model';
+
 /**
  * Process instance (sub-row when has_multiple_instances)
  */
@@ -85,6 +87,8 @@ export interface ProcessFilter {
   process_class?: string;
   plaintiff?: string;
   defendant?: string;
+  /** Sujetos que no son demandante ni demandado (apoderado, tercero, etc.) */
+  other_subjects?: string;
   organization?: string;
   /** UUID — procesos con vínculo activo en la organización */
   organization_id?: string;
@@ -398,6 +402,7 @@ export interface ProcessDetailResponse {
   process: ProcessDetail;
   subjects: Subject[];
   organizations?: ProcessInterestedOrganizations;
+  court_directory?: ProcessCourtDirectory | null;
 }
 
 /**

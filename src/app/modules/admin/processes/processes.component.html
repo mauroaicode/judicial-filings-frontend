@@ -479,6 +479,20 @@
           />
         </div>
 
+        <!-- Other subjects (not plaintiff or defendant) -->
+        <div class="form-control min-w-0">
+          <label class="label">
+            <span class="label-text">{{ 'processes.filters.otherSubjects' | transloco }}</span>
+          </label>
+          <input
+            type="text"
+            formControlName="other_subjects"
+            class="input input-bordered input-sm"
+            [placeholder]="'processes.filters.otherSubjectsPlaceholder' | transloco"
+            autocomplete="off"
+          />
+        </div>
+
         <!-- Organization (exact) -->
         <div class="form-control min-w-0">
           <label class="label">

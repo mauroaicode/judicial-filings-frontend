@@ -985,3 +985,12 @@ dialog.action-documents-dialog.action-documents-dialog--viewer .action-documents
   max-height: calc(100dvh - 1rem) !important;
 }
 
+app-process-detail .court-more-link {
+  cursor: pointer;
+}
+
+[data-theme='dark'] app-process-detail .court-more-link {
+  color: #d8c3f7 !important;
+  -webkit-text-fill-color: #d8c3f7;
+}
+
