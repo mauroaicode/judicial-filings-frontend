@@ -20,6 +20,7 @@ interface Toast {
   downloadable?: boolean;
   organizationId?: string;
   exportId?: string;
+  downloadUrl?: string | null;
   historyCommands?: string[];
   historyQueryParams?: Record<string, string>;
   downloading?: boolean;
@@ -60,7 +61,7 @@ interface Toast {
             <div class="text-xs text-base-content/70 line-clamp-2" [title]="toast.message">{{ toast.message }}</div>
             @if (toast.downloadable || toast.historyCommands) {
               <div class="flex flex-wrap gap-1.5 mt-0.5">
-                @if (toast.downloadable && toast.organizationId && toast.exportId) {
+                @if (toast.downloadable && toast.exportId) {
                   <button
                     type="button"
                     class="btn btn-xs btn-primary"
@@ -209,10 +210,12 @@ export class NotificationsComponent implements OnInit, OnDestroy {
               created_at: new Date().toISOString(),
             };
             const nav = resolveAdminNotificationNavigation(synthetic);
+            const organizationId = this._optionalId(inner.organization_id);
             this.showToast(title, description, {
               downloadable: !!inner.downloadable,
-              organizationId: String(inner.organization_id ?? '') || undefined,
+              organizationId,
               exportId: String(inner.export_id ?? inner.id ?? '') || undefined,
+              downloadUrl: typeof inner.download_url === 'string' ? inner.download_url : null,
               historyCommands: nav?.commands,
               historyQueryParams: nav?.queryParams,
             });
@@ -240,7 +243,9 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   showToast(
     title: string,
     message: string,
-    extras?: Partial<Pick<Toast, 'downloadable' | 'organizationId' | 'exportId' | 'historyCommands' | 'historyQueryParams'>>
+    extras?: Partial<
+      Pick<Toast, 'downloadable' | 'organizationId' | 'exportId' | 'downloadUrl' | 'historyCommands' | 'historyQueryParams'>
+    >
   ): void {
     const toastId = Math.random().toString(36).substring(2, 9);
     this.toasts.update((toasts) => [
@@ -263,7 +268,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   }
 
   onToastDownload(toast: Toast): void {
-    if (!toast.organizationId || !toast.exportId || toast.downloading) return;
+    if (!toast.exportId || toast.downloading) return;
 
     this.toasts.update((list) =>
       list.map((t) => (t.id === toast.id ? { ...t, downloading: true } : t))
@@ -271,9 +276,10 @@ export class NotificationsComponent implements OnInit, OnDestroy {
 
     this._processExportService
       .downloadAndSave({
-        organization_id: toast.organizationId,
+        organization_id: toast.organizationId ?? null,
         id: toast.exportId,
         file_name: null,
+        download_url: toast.downloadUrl ?? null,
       })
       .subscribe({
         next: () => {
@@ -288,6 +294,12 @@ export class NotificationsComponent implements OnInit, OnDestroy {
           );
         },
       });
+  }
+
+  private _optionalId(value: unknown): string | undefined {
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    return trimmed || undefined;
   }
 
   onToastNavigate(toast: Toast): void {

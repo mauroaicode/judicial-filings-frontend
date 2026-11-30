@@ -203,13 +203,19 @@
                 >
                   @if (!isOrgScoped) {
                     <td class="export-history-sticky-org align-middle">
-                      <a
-                        class="export-history-org-link link link-hover block text-sm font-semibold leading-snug"
-                        [routerLink]="['/admin/organizations', item.organization_id, 'exports']"
-                        [title]="item.organization_name || ''"
-                      >
-                        {{ item.organization_name || '–' }}
-                      </a>
+                      @if (item.organization_id && item.organization_name?.trim()) {
+                        <a
+                          class="export-history-org-link link link-hover block text-sm font-semibold leading-snug"
+                          [routerLink]="['/admin/organizations', item.organization_id, 'exports']"
+                          [title]="organizationLabel(item)"
+                        >
+                          {{ organizationLabel(item) }}
+                        </a>
+                      } @else {
+                        <span class="block text-sm font-semibold leading-snug text-base-content/80">
+                          {{ organizationLabel(item) }}
+                        </span>
+                      }
                     </td>
                   }
                   <td class="export-history-col-file align-middle">
@@ -380,7 +386,7 @@
     <div class="modal-box max-w-lg">
       <h3 class="font-bold text-lg">{{ 'historialExportaciones.errorModal.title' | transloco }}</h3>
       <p class="py-2 text-sm text-base-content/70">
-        {{ errItem.organization_name || '' }}
+        {{ organizationLabel(errItem) }}
         @if (errItem.created_at) {
           · {{ formatDate(errItem.created_at) }}
         }

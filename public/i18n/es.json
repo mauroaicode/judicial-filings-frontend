@@ -340,6 +340,14 @@
       "reset": "Limpiar Filtros",
       "search": "Buscar"
     },
+    "export": {
+      "button": "Exportar a Excel",
+      "buttonAria": "Exportar los procesos filtrados a Excel",
+      "fabAria": "Exportar procesos a Excel",
+      "filtersTitle": "Filtros aplicados",
+      "noFilters": "Sin filtros / Todos los procesos",
+      "subtitle": "La exportación se encola en segundo plano. Te avisaremos cuando esté lista."
+    },
     "copy": {
       "tooltip": "Copiar",
       "toastSuccess": "Radicado copiado",
@@ -769,6 +777,7 @@
     "orgTitle": "Exportaciones de procesos",
     "orgDescription": "Historial de exportaciones Excel de esta organización.",
     "empty": "No hay exportaciones registradas por el momento.",
+    "allOrganizations": "Todas las organizaciones",
     "filters": {
       "fabAria": "Abrir o cerrar filtros de búsqueda",
       "title": "Filtros de búsqueda",
@@ -800,6 +809,10 @@
     },
     "chips": {
       "none": "Sin filtros",
+      "labeled": "{{label}}: {{value}}",
+      "organizationSelected": "Organización específica",
+      "lawyerRole": "Rol del abogado",
+      "severity": "Severidad",
       "createdRange": "Creado {{from}} → {{to}}",
       "updatedRange": "Actualizado {{from}} → {{to}}",
       "plaintiffs": "Demandantes",
@@ -807,6 +820,21 @@
       "otherSubjects": "Otros sujetos",
       "actionsAll": "Con actuaciones",
       "actionsRange": "Actuaciones {{from}} → {{to}}"
+    },
+    "lawyerRole": {
+      "plaintiff": "Demandante",
+      "defendant": "Demandado",
+      "other": "Otro"
+    },
+    "severity": {
+      "red": "Rojo",
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "none": "Sin color",
+      "suspended": "Suspendido",
+      "pending_hearing": "Pendiente de audiencia",
+      "suspended_insolvency": "Suspendido por insolvencia",
+      "suspended_payment_agreement": "Suspendido por acuerdo de pago"
     },
     "actions": {
       "export": "Exportar procesos",

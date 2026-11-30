@@ -47,6 +47,22 @@
       </button>
       <button
         type="button"
+        class="hidden lg:inline-flex items-center whitespace-nowrap btn btn-outline btn-primary btn-sm sm:btn-md btn-toolbar-tall"
+        (click)="openExportModal()"
+        [attr.aria-label]="'processes.export.buttonAria' | transloco"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        {{ 'processes.export.button' | transloco }}
+      </button>
+      <button
+        type="button"
         class="hidden lg:inline-flex items-center whitespace-nowrap btn btn-success btn-sm sm:btn-md btn-toolbar-tall"
         (click)="openImportModal()"
       >
@@ -112,6 +128,22 @@
           />
         </svg>
         {{ 'processes.import.button' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline btn-primary inline-flex items-center justify-center gap-2 min-h-[3rem] rounded-2xl px-5 font-bold normal-case whitespace-nowrap shadow-[0_8px_30px_rgb(0,0,0,0.12)] bg-base-100"
+        (click)="openExportFromMobileFab()"
+        [attr.aria-label]="'processes.export.fabAria' | transloco"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        {{ 'processes.export.button' | transloco }}
       </button>
     }
     <button
@@ -653,6 +685,15 @@
     (dismissed)="closeMobileFabMenu()"
     (actuacionesImported)="onActuacionesImported()"
   />
+
+  @if (exportModalOpen()) {
+    <app-admin-process-export-modal
+      [filters]="exportFilters()"
+      [filterSummary]="exportFilterSummary()"
+      (closed)="closeExportModal()"
+      (queued)="onExportQueued()"
+    />
+  }
 
   <!-- Lista organizaciones / partes (tap +N en tarjetas móvil) -->
   <app-bottom-sheet-modal

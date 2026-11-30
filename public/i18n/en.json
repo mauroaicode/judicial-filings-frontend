@@ -337,6 +337,7 @@
         "orgTitle": "Process exports",
         "orgDescription": "Excel export history for this organization.",
         "empty": "No exports recorded yet.",
+        "allOrganizations": "All organizations",
         "filters": {
             "fabAria": "Show or hide search filters",
             "title": "Search filters",
@@ -368,6 +369,10 @@
         },
         "chips": {
             "none": "No filters",
+            "labeled": "{{label}}: {{value}}",
+            "organizationSelected": "Specific organization",
+            "lawyerRole": "Lawyer role",
+            "severity": "Severity",
             "createdRange": "Created {{from}} → {{to}}",
             "updatedRange": "Updated {{from}} → {{to}}",
             "plaintiffs": "Plaintiffs",
@@ -375,6 +380,21 @@
             "otherSubjects": "Other parties",
             "actionsAll": "With actions",
             "actionsRange": "Actions {{from}} → {{to}}"
+        },
+        "lawyerRole": {
+            "plaintiff": "Plaintiff",
+            "defendant": "Defendant",
+            "other": "Other"
+        },
+        "severity": {
+            "red": "Red",
+            "yellow": "Yellow",
+            "green": "Green",
+            "none": "No color",
+            "suspended": "Suspended",
+            "pending_hearing": "Pending hearing",
+            "suspended_insolvency": "Suspended for insolvency",
+            "suspended_payment_agreement": "Suspended for payment agreement"
         },
         "actions": {
             "export": "Export processes",
@@ -820,6 +840,14 @@
             "lastApiUpdateRangePlaceholder": "Date range",
             "reset": "Clear filters",
             "search": "Search"
+        },
+        "export": {
+            "button": "Export to Excel",
+            "buttonAria": "Export the filtered processes to Excel",
+            "fabAria": "Export processes to Excel",
+            "filtersTitle": "Applied filters",
+            "noFilters": "No filters / All processes",
+            "subtitle": "The export is queued in the background. We will notify you when it is ready."
         },
         "copy": {
             "tooltip": "Copy",

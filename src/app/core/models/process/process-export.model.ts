@@ -1,10 +1,32 @@
 /** Filtros enviados al encolar un export (y guardados en el historial). */
 export interface ProcessExportFilters {
-  status?: 'active' | 'inactive' | 'suspended' | null;
+  /** `admin_processes` cuando el export sale de Gestión de Procesos. */
+  scope?: string | null;
+  status?: string | null;
+  process_number?: string | null;
+  court?: string | null;
+  process_class?: string | null;
+  plaintiff?: string | null;
+  defendant?: string | null;
+  other_subjects?: string | null;
+  organization?: string | null;
+  organization_id?: string | null;
+  created_at?: string | null;
   created_at_from?: string | null;
   created_at_to?: string | null;
+  process_date?: string | null;
+  process_date_from?: string | null;
+  process_date_to?: string | null;
+  last_api_update_from?: string | null;
+  last_api_update_to?: string | null;
   updated_at_from?: string | null;
   updated_at_to?: string | null;
+  has_multiple_instances?: boolean | null;
+  lawyer_role?: string | null;
+  severity_color?: string | null;
+  privacy?: string | null;
+  alta_manual?: boolean | number | string | null;
+  removed_from_judicial_branch?: boolean | null;
   include_plaintiffs?: boolean;
   include_defendants?: boolean;
   include_other_subjects?: boolean;
@@ -19,7 +41,8 @@ export type ProcessExportStatus = 'pending' | 'processing' | 'completed' | 'fail
 
 export interface ProcessExportItem {
   id: string;
-  organization_id: string;
+  /** Null cuando el export no está acotado a una organización. */
+  organization_id: string | null;
   organization_name?: string | null;
   requested_by?: string | null;
   requested_by_name?: string | null;

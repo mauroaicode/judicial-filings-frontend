@@ -36,6 +36,8 @@ import {
 } from '@app/shared/components/confirmation-dialog/confirmation-dialog.component';
 import { TrashProcessesModalComponent } from './components/trash-processes-modal/trash-processes-modal.component';
 import { ProcessImportModalsComponent } from './components/process-import-modals/process-import-modals.component';
+import { AdminProcessExportModalComponent } from './components/admin-process-export-modal/admin-process-export-modal.component';
+import { ProcessExportFilters } from '@app/core/models/process/process-export.model';
 import {
   FilterSelectComponent,
   FilterSelectOption,
@@ -62,6 +64,7 @@ const PROCESS_ORGANIZATION_ID_UUID =
     ConfirmationDialogComponent,
     TrashProcessesModalComponent,
     ProcessImportModalsComponent,
+    AdminProcessExportModalComponent,
     FilterSelectComponent,
     SearchableSelectComponent,
   ],
@@ -124,6 +127,10 @@ export class ProcessesComponent {
   public isPagePartiallySelected = computed(
     () => this.hasSelection() && !this.isAllPageSelected()
   );
+
+  public exportModalOpen = signal(false);
+  public exportFilters = signal<ProcessExportFilters>({});
+  public exportFilterSummary = signal<string[]>([]);
 
   public trashModalOpen = signal(false);
   public trashConfirmOpen = signal(false);
@@ -1183,6 +1190,145 @@ export class ProcessesComponent {
     return this._transloco.translate('processes.trash.errorGeneric');
   }
 
+  private _buildAdminExportFilters(): ProcessExportFilters {
+    const formValue = this.filterForm.getRawValue();
+    const payload: ProcessExportFilters = {};
+
+    const assignText = (
+      key:
+        | 'process_number'
+        | 'court'
+        | 'process_class'
+        | 'plaintiff'
+        | 'defendant'
+        | 'other_subjects'
+        | 'organization'
+    ) => {
+      const value = String(formValue[key] ?? '').trim();
+      if (value) payload[key] = value;
+    };
+
+    assignText('process_number');
+    assignText('court');
+    assignText('process_class');
+    assignText('plaintiff');
+    assignText('defendant');
+    assignText('other_subjects');
+    assignText('organization');
+
+    const organizationId = String(formValue.organization_id ?? '').trim();
+    if (organizationId && PROCESS_ORGANIZATION_ID_UUID.test(organizationId)) {
+      payload.organization_id = organizationId;
+    }
+
+    const status = String(formValue.status ?? '').trim();
+    if (status) payload.status = status;
+
+    if (formValue.privacy === 'private' || formValue.privacy === 'public') {
+      payload.privacy = formValue.privacy;
+    }
+
+    if (formValue.alta_manual === '1' || formValue.alta_manual === true) {
+      payload.alta_manual = true;
+    }
+
+    if (formValue.removed_from_judicial_branch === 'true') {
+      payload.removed_from_judicial_branch = true;
+    } else if (formValue.removed_from_judicial_branch === 'false') {
+      payload.removed_from_judicial_branch = false;
+    }
+
+    if (formValue.has_multiple_instances === 'true') {
+      payload.has_multiple_instances = true;
+    } else if (formValue.has_multiple_instances === 'false') {
+      payload.has_multiple_instances = false;
+    }
+
+    this._assignDateRange(payload, formValue.process_date_range, 'process_date_from', 'process_date_to');
+    this._assignDateRange(payload, formValue.created_at_range, 'created_at_from', 'created_at_to');
+    this._assignDateRange(payload, formValue.last_api_update_range, 'last_api_update_from', 'last_api_update_to');
+
+    return payload;
+  }
+
+  private _assignDateRange(
+    payload: ProcessExportFilters,
+    range: DateRange | null | undefined,
+    fromKey: 'process_date_from' | 'created_at_from' | 'last_api_update_from',
+    toKey: 'process_date_to' | 'created_at_to' | 'last_api_update_to'
+  ): void {
+    const from = range?.from?.trim();
+    const to = range?.to?.trim();
+    if (from) payload[fromKey] = from;
+    if (to) payload[toKey] = to;
+  }
+
+  private _summarizeExportFilters(filters: ProcessExportFilters): string[] {
+    const chips: string[] = [];
+    const add = (labelKey: string, value: string) => {
+      chips.push(`${this._transloco.translate(labelKey)}: ${value}`);
+    };
+
+    if (filters.process_number) add('processes.filters.processNumber', filters.process_number);
+    if (filters.court) add('processes.filters.court', filters.court);
+    if (filters.process_class) add('processes.filters.processClass', filters.process_class);
+    if (filters.plaintiff) add('processes.filters.plaintiff', filters.plaintiff);
+    if (filters.defendant) add('processes.filters.defendant', filters.defendant);
+    if (filters.other_subjects) add('processes.filters.otherSubjects', filters.other_subjects);
+    if (filters.organization_id) {
+      const org = this.importOrganizations().find((item) => item.id === filters.organization_id);
+      add('processes.filters.organization', org?.name?.trim() || filters.organization_id);
+    }
+    if (filters.organization) add('processes.filters.organizationName', filters.organization);
+    if (filters.status) {
+      const statusLabel =
+        filters.status === 'active'
+          ? this._transloco.translate('processes.filters.statusActive')
+          : filters.status === 'inactive'
+            ? this._transloco.translate('processes.filters.statusInactive')
+            : filters.status;
+      add('processes.filters.status', statusLabel);
+    }
+    if (filters.has_multiple_instances === true || filters.has_multiple_instances === false) {
+      add(
+        'processes.filters.hasMultipleInstances',
+        this._transloco.translate(filters.has_multiple_instances ? 'processes.filters.yes' : 'processes.filters.no')
+      );
+    }
+    if (filters.privacy === 'private' || filters.privacy === 'public') {
+      add(
+        'processes.filters.privacy',
+        this._transloco.translate(
+          filters.privacy === 'private' ? 'processes.filters.privacyPrivate' : 'processes.filters.privacyPublic'
+        )
+      );
+    }
+    if (filters.alta_manual === true) {
+      add('processes.filters.altaManual', this._transloco.translate('processes.filters.yes'));
+    }
+    if (filters.removed_from_judicial_branch === true) {
+      add('processes.filters.removedFromRama', this._transloco.translate('processes.filters.removedFromRamaWith'));
+    } else if (filters.removed_from_judicial_branch === false) {
+      add('processes.filters.removedFromRama', this._transloco.translate('processes.filters.removedFromRamaWithout'));
+    }
+
+    const processDate = this._formatExportRange(filters.process_date_from, filters.process_date_to);
+    if (processDate) add('processes.filters.processDateRange', processDate);
+    const createdAt = this._formatExportRange(filters.created_at_from, filters.created_at_to);
+    if (createdAt) add('processes.filters.createdAtRange', createdAt);
+    const lastSync = this._formatExportRange(filters.last_api_update_from, filters.last_api_update_to);
+    if (lastSync) add('processes.filters.lastApiUpdateRange', lastSync);
+
+    return chips;
+  }
+
+  private _formatExportRange(from?: string | null, to?: string | null): string | null {
+    const start = from?.trim();
+    const end = to?.trim();
+    if (!start && !end) return null;
+    return `${start || '…'} → ${end || '…'}`;
+  }
+
   private _showPageToast(
     message: string,
     kind: 'success' | 'error',
@@ -1247,6 +1393,27 @@ export class ProcessesComponent {
   openImportFromMobileFab(): void {
     this.closeMobileFabMenu();
     this.openImportModal();
+  }
+
+  openExportFromMobileFab(): void {
+    this.closeMobileFabMenu();
+    this.openExportModal();
+  }
+
+  openExportModal(): void {
+    const filters = this._buildAdminExportFilters();
+    this.exportFilters.set(filters);
+    this.exportFilterSummary.set(this._summarizeExportFilters(filters));
+    this.exportModalOpen.set(true);
+  }
+
+  closeExportModal(): void {
+    this.exportModalOpen.set(false);
+  }
+
+  onExportQueued(): void {
+    this.closeExportModal();
+    this._showPageToast(this._transloco.translate('historialExportaciones.toast.queued'), 'success', 4500);
   }
 
   openImportModal(options?: { isPrivate?: boolean; organizationId?: string; processNumber?: string }): void {

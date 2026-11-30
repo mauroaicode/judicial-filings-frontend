@@ -273,12 +273,82 @@ export class ExportHistoryComponent implements OnInit, OnDestroy {
     return date.toLocaleString();
   }
 
+  /** Nombre visible: sin organización concreta se muestra «Todas las organizaciones». */
+  organizationLabel(item: Pick<ProcessExportItem, 'organization_id' | 'organization_name'>): string {
+    const name = item.organization_name?.trim();
+    if (!item.organization_id || !name) {
+      return this._transloco.translate('historialExportaciones.allOrganizations');
+    }
+    return name;
+  }
+
   filterChips(filters: ProcessExportFilters | null | undefined): string[] {
     if (!filters) return [];
     const chips: string[] = [];
+    const labeled = (labelKey: string, value: string) => {
+      chips.push(
+        this._transloco.translate('historialExportaciones.chips.labeled', {
+          label: this._transloco.translate(labelKey),
+          value,
+        })
+      );
+    };
+
+    if (filters.process_number?.trim()) labeled('processes.filters.processNumber', filters.process_number.trim());
+    if (filters.court?.trim()) labeled('processes.filters.court', filters.court.trim());
+    if (filters.process_class?.trim()) labeled('processes.filters.processClass', filters.process_class.trim());
+    if (filters.plaintiff?.trim()) labeled('processes.filters.plaintiff', filters.plaintiff.trim());
+    if (filters.defendant?.trim()) labeled('processes.filters.defendant', filters.defendant.trim());
+    if (filters.other_subjects?.trim()) labeled('processes.filters.otherSubjects', filters.other_subjects.trim());
+    if (filters.organization?.trim()) labeled('processes.filters.organizationName', filters.organization.trim());
+    if (filters.organization_id?.trim()) {
+      chips.push(this._transloco.translate('historialExportaciones.chips.organizationSelected'));
+    }
 
     if (filters.status) {
-      chips.push(this._transloco.translate(`historialExportaciones.modal.status${this._capitalize(filters.status)}`));
+      const statusKey = `historialExportaciones.modal.status${this._capitalize(filters.status)}`;
+      const translated = this._transloco.translate(statusKey);
+      chips.push(translated === statusKey ? filters.status : translated);
+    }
+    if (filters.privacy === 'private' || filters.privacy === 'public') {
+      labeled(
+        'processes.filters.privacy',
+        this._transloco.translate(
+          filters.privacy === 'private' ? 'processes.filters.privacyPrivate' : 'processes.filters.privacyPublic'
+        )
+      );
+    }
+    if (filters.has_multiple_instances === true || filters.has_multiple_instances === false) {
+      labeled(
+        'processes.filters.hasMultipleInstances',
+        this._transloco.translate(filters.has_multiple_instances ? 'processes.filters.yes' : 'processes.filters.no')
+      );
+    }
+    if (this._isTruthyFlag(filters.alta_manual)) {
+      labeled('processes.filters.altaManual', this._transloco.translate('processes.filters.yes'));
+    }
+    if (filters.removed_from_judicial_branch === true || filters.removed_from_judicial_branch === false) {
+      labeled(
+        'processes.filters.removedFromRama',
+        this._transloco.translate(
+          filters.removed_from_judicial_branch
+            ? 'processes.filters.removedFromRamaWith'
+            : 'processes.filters.removedFromRamaWithout'
+        )
+      );
+    }
+    if (filters.lawyer_role?.trim()) {
+      const roleKey = `historialExportaciones.lawyerRole.${filters.lawyer_role.trim()}`;
+      const roleLabel = this._transloco.translate(roleKey);
+      labeled('historialExportaciones.chips.lawyerRole', roleLabel === roleKey ? filters.lawyer_role.trim() : roleLabel);
+    }
+    if (filters.severity_color?.trim()) {
+      const colorKey = `historialExportaciones.severity.${filters.severity_color.trim()}`;
+      const colorLabel = this._transloco.translate(colorKey);
+      labeled(
+        'historialExportaciones.chips.severity',
+        colorLabel === colorKey ? filters.severity_color.trim() : colorLabel
+      );
     }
     if (filters.created_at_from || filters.created_at_to) {
       chips.push(
@@ -305,6 +375,18 @@ export class ExportHistoryComponent implements OnInit, OnDestroy {
     if (filters.include_other_subjects) {
       chips.push(this._transloco.translate('historialExportaciones.chips.otherSubjects'));
     }
+    const processDate = this._rangeChip(filters.process_date || filters.process_date_from, filters.process_date_to);
+    if (filters.process_date?.trim() && !filters.process_date_from && !filters.process_date_to) {
+      labeled('processes.filters.processDateRange', filters.process_date.trim());
+    } else if (processDate && (filters.process_date_from || filters.process_date_to)) {
+      labeled('processes.filters.processDateRange', processDate);
+    }
+    if (filters.created_at?.trim() && !filters.created_at_from && !filters.created_at_to) {
+      labeled('processes.filters.createdAtRange', filters.created_at.trim());
+    }
+    const lastSync = this._rangeChip(filters.last_api_update_from, filters.last_api_update_to);
+    if (lastSync) labeled('processes.filters.lastApiUpdateRange', lastSync);
+
     if (filters.include_actions) {
       if (filters.actions_from || filters.actions_to) {
         chips.push(
@@ -357,7 +439,7 @@ export class ExportHistoryComponent implements OnInit, OnDestroy {
     if (!item.can_rerun || this.rerunningIds().has(item.id)) return;
 
     this.rerunningIds.update((set) => new Set(set).add(item.id));
-    this._service.rerun(item.organization_id, item.id).subscribe({
+    this._service.rerunFor(item).subscribe({
       next: (response) => {
         this._removeRerunning(item.id);
         this._showToast(this._transloco.translate('historialExportaciones.toast.rerunQueued'), 'success');
@@ -535,5 +617,16 @@ export class ExportHistoryComponent implements OnInit, OnDestroy {
 
   private _capitalize(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  private _isTruthyFlag(value: unknown): boolean {
+    return value === true || value === 1 || value === '1' || value === 'true';
+  }
+
+  private _rangeChip(from?: string | null, to?: string | null): string | null {
+    const start = from?.trim();
+    const end = to?.trim();
+    if (!start && !end) return null;
+    return `${start || '…'} → ${end || '…'}`;
   }
 }
