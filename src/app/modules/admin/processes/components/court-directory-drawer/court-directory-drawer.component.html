@@ -107,22 +107,24 @@
 
         @if (filing(); as parts) {
         <section class="drawer-code-block">
+          @if (effectiveDeskCode(); as deskCode) {
           <div class="drawer-code-line">
             <div>
               <p class="drawer-kicker">{{ 'courtDirectory.deskCode' | transloco }}</p>
-              <p class="drawer-code">{{ parts.deskCode }}</p>
+              <p class="drawer-code">{{ deskCode }}</p>
             </div>
             <button
               type="button"
               class="drawer-icon-btn"
               [attr.aria-label]="'courtDirectory.copyCode' | transloco"
-              (click)="copyCode.emit(parts.deskCode)"
+              (click)="copyCode.emit(deskCode)"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 8h3m-3 4h3" />
               </svg>
             </button>
           </div>
+          }
           <p class="drawer-hint">{{ 'courtDirectory.deskExplainer' | transloco }}</p>
           <p class="drawer-segments">
             <span><strong>{{ parts.deskLabel }}</strong> {{ 'courtDirectory.segments.desk' | transloco }}</span>

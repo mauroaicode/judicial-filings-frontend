@@ -1314,6 +1314,7 @@
         [courtName]="detailProcess.court"
         [processNumber]="detailProcess.process_number | processNumber"
         [filing]="filingParts()"
+        [resolvedDeskCode]="effectiveCourtDeskCode()"
         [entries]="courtEmails()"
         [loading]="false"
         [error]="false"

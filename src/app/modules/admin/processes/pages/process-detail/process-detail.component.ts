@@ -173,7 +173,11 @@ export class ProcessDetailComponent {
   public copiedMessage = signal<string | null>(null);
   public showCourtDrawer = signal(false);
   public courtEmails = signal<CourtDirectoryEntry[]>([]);
+  public courtDeskCode = signal<string | null>(null);
   public filingParts = computed(() => parseFilingNumber(this.process()?.process_number));
+  public effectiveCourtDeskCode = computed(
+    () => this.courtDeskCode() ?? this.filingParts()?.deskCode ?? null,
+  );
   public activeCourtEmail = computed(
     () => this.courtEmails().find((entry) => entry.is_active)?.email ?? null,
   );
@@ -1295,6 +1299,7 @@ export class ProcessDetailComponent {
     this.processInstances.set([]);
     this.subjects.set([]);
     this.courtEmails.set([]);
+    this.courtDeskCode.set(null);
     this.showCourtDrawer.set(false);
     this.organizations.set([]);
     this._organizationsApiCount.set(0);
@@ -1308,7 +1313,9 @@ export class ProcessDetailComponent {
       next: (response) => {
         this.process.set(response.process);
         this.initialStatusLabel.set(response.process.status_label);
-        this.courtEmails.set(normalizeProcessCourtDirectory(response.court_directory).entries);
+        const courtDirectory = normalizeProcessCourtDirectory(response.court_directory);
+        this.courtEmails.set(courtDirectory.entries);
+        this.courtDeskCode.set(courtDirectory.desk_code);
         this.subjects.set(response.subjects ?? []);
         this.organizations.set(response.organizations?.items ?? []);
         this._organizationsApiCount.set(response.organizations?.count ?? response.organizations?.items?.length ?? 0);

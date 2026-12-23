@@ -4,6 +4,7 @@ import {
   DestroyRef,
   HostBinding,
   HostListener,
+  computed,
   effect,
   inject,
   input,
@@ -27,10 +28,16 @@ export class CourtDirectoryDrawerComponent {
   readonly courtName = input<string | null>(null);
   readonly processNumber = input<string | null>(null);
   readonly filing = input<FilingNumberParts | null>(null);
+  readonly resolvedDeskCode = input<string | null>(null);
   readonly entries = input<CourtDirectoryEntry[]>([]);
   readonly loading = input(false);
   readonly error = input(false);
   readonly invalid = input(false);
+
+  readonly effectiveDeskCode = computed(() => {
+    const resolved = this.resolvedDeskCode()?.trim();
+    return resolved || this.filing()?.deskCode || null;
+  });
 
   readonly closed = output<void>();
   readonly copyEmail = output<string>();
