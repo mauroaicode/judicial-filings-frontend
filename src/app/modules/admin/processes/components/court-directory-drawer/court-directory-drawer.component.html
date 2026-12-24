@@ -110,7 +110,7 @@
           @if (effectiveDeskCode(); as deskCode) {
           <div class="drawer-code-line">
             <div>
-              <p class="drawer-kicker">{{ 'courtDirectory.deskCode' | transloco }}</p>
+              <p class="drawer-kicker">{{ (isDeskCodeOverridden() ? 'courtDirectory.currentDeskCode' : 'courtDirectory.deskCode') | transloco }}</p>
               <p class="drawer-code">{{ deskCode }}</p>
             </div>
             <button
@@ -125,9 +125,9 @@
             </button>
           </div>
           }
-          <p class="drawer-hint">{{ 'courtDirectory.deskExplainer' | transloco }}</p>
+          <p class="drawer-hint">{{ (isDeskCodeOverridden() ? 'courtDirectory.deskExplainerOverridden' : 'courtDirectory.deskExplainer') | transloco }}</p>
           <p class="drawer-segments">
-            <span><strong>{{ parts.deskLabel }}</strong> {{ 'courtDirectory.segments.desk' | transloco }}</span>
+            <span><strong>{{ parts.deskLabel }}</strong> {{ (isDeskCodeOverridden() ? 'courtDirectory.segments.originDesk' : 'courtDirectory.segments.desk') | transloco }}</span>
             <span><strong>{{ parts.year }}</strong> {{ 'courtDirectory.segments.year' | transloco }}</span>
             <span><strong>{{ parts.consecutive }}</strong> {{ 'courtDirectory.segments.consecutive' | transloco }}</span>
             <span><strong>{{ parts.instance }}</strong> {{ 'courtDirectory.segments.instance' | transloco }}</span>

@@ -39,6 +39,12 @@ export class CourtDirectoryDrawerComponent {
     return resolved || this.filing()?.deskCode || null;
   });
 
+  readonly isDeskCodeOverridden = computed(() => {
+    const current = this.effectiveDeskCode();
+    const origin = this.filing()?.deskCode ?? null;
+    return Boolean(current && origin && current !== origin);
+  });
+
   readonly closed = output<void>();
   readonly copyEmail = output<string>();
   readonly copyCode = output<string>();

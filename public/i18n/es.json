@@ -201,7 +201,9 @@
     "notInDirectory": "Este despacho no está en el directorio de correos.",
     "inactiveEmail": "Este correo ya no aparece en el directorio vigente.",
     "deskExplainer": "Esos primeros 12 dígitos identifican al juzgado. Son el código del despacho.",
+    "deskExplainerOverridden": "Este proceso cambió de despacho. El código superior corresponde al despacho actual; los primeros 12 dígitos del radicado corresponden al despacho de origen.",
     "deskCode": "Código del despacho",
+    "currentDeskCode": "Código del despacho actual",
     "directoryName": "Nombre en el directorio",
     "emailSection": "Correo del despacho",
     "noDeskCode": "Este radicado no tiene 23 dígitos, así que no se identifica el código del despacho.",
@@ -216,6 +218,7 @@
     "page": "{{current}} de {{last}}",
     "segments": {
       "desk": "Despacho",
+      "originDesk": "Despacho de origen",
       "year": "Año",
       "consecutive": "Consecutivo",
       "instance": "Instancia"

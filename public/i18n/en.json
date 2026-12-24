@@ -202,7 +202,9 @@
         "notInDirectory": "This court is not in the email directory.",
         "inactiveEmail": "This email is no longer in the current directory.",
         "deskExplainer": "Those first 12 digits identify the court. They are the court code.",
+        "deskExplainerOverridden": "This case moved to a different court. The code above belongs to the current court; the first 12 digits of the filing number belong to the origin court.",
         "deskCode": "Court code",
+        "currentDeskCode": "Current court desk code",
         "directoryName": "Name in the directory",
         "emailSection": "Court email",
         "noDeskCode": "This filing number does not have 23 digits, so the court code cannot be identified.",
@@ -217,6 +219,7 @@
         "page": "{{current}} of {{last}}",
         "segments": {
             "desk": "Court",
+            "originDesk": "Origin court",
             "year": "Year",
             "consecutive": "Consecutive",
             "instance": "Instance"
